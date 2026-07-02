@@ -1,0 +1,65 @@
+---
+title: "Mallard Duck Movement"
+author: "Harshil Kurapati"
+format: html
+execute:
+  echo: false
+---
+
+```{r}
+#| message: false
+library(tidyverse)
+library(sf)
+```
+
+```{r}
+#| cache: true
+mallards <- readRDS("data/mallards.rds")
+```
+
+```{r}
+mallards |>
+  count(month)
+```
+
+```{r}
+mallards |>
+  summarise(
+    min_speed    = min(speed, na.rm = TRUE),
+    median_speed = median(speed, na.rm = TRUE),
+    mean_speed   = mean(speed, na.rm = TRUE),
+    max_speed    = max(speed, na.rm = TRUE)
+  )
+```
+
+```{r}
+mallards |>
+  filter(speed <= 30) |>
+  group_by(season, month, month_num) |>
+  summarise(mean_speed = mean(speed, na.rm = TRUE), .groups = "drop") |>
+  arrange(month_num)
+```
+
+```{r}
+mallards |>
+  filter(speed <= 30) |>
+  group_by(season, month, month_num) |>
+  summarise(mean_speed = mean(speed, na.rm = TRUE), .groups = "drop") |>
+  ggplot(aes(x = fct_reorder(month, month_num), y = mean_speed, fill = season)) +
+  geom_col() +
+  scale_fill_manual(values = c(
+    "Spring" = "#74c476",
+    "Summer" = "#fd8d3c",
+    "Autumn" = "#9ecae1",
+    "Winter" = "#6baed6"
+  )) +
+  labs(
+    title    = "Mean Mallard movement speed by month",
+    subtitle = "Ducks move most in late summer and autumn; slowest in winter",
+    x        = NULL,
+    y        = "Mean ground speed (m/s)",
+    fill     = "Season",
+    caption  = "Source: Korner, Sauter, Fiedler & Jenni (2016) via Movebank (CC BY)"
+  ) +
+  theme_minimal()
+```
