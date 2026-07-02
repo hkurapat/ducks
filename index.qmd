@@ -5,3 +5,35 @@ format: html
 execute:
   echo: false
 ---
+
+```{r}
+#| message: false
+library(tidyverse)
+library(sf)
+```
+
+```{r}
+#| message: false
+ducks <- read_csv("data/mallards.csv")
+head(ducks, 10)
+```
+
+```{r}
+ducks |>
+  summarise(
+    lat_min  = min(lat, na.rm = TRUE),
+    lat_max  = max(lat, na.rm = TRUE),
+    long_min = min(long, na.rm = TRUE),
+    long_max = max(long, na.rm = TRUE)
+  )
+```
+
+```{r}
+ducks |>
+  count(duck_id, sort = TRUE)
+```
+
+```{r}
+#| cache: true
+mallards <- readRDS("data/mallards.rds")
+```
